@@ -1,0 +1,114 @@
+[
+  {
+    "id": "acil-112",
+    "baslik": "Acil durumda hangi numara aranır?",
+    "metin": "Hayati tehlike, şiddet veya acil yardım gereken durumlarda 112 Acil Çağrı Merkezi aranır. Polis İmdat (155), Jandarma İmdat (156), Sıhhi İmdat, Yangın (110), AFAD (122), Orman Yangını (177) ve Sahil Güvenlik (158) numaraları 112 çatısı altında birleştirilmiştir. 112 çağrıları Türkçe ve dört yabancı dilde karşılanır; işitme engelliler için 112 Engelsiz hizmeti vardır.",
+    "kaynak": "Hürriyet, 10.10.2021 haberi (İçişleri Bakanlığı açıklaması)",
+    "dogrulandi": true,
+    "not": "155/156 numaralarının bugün de ayrıca çalışıp çalışmadığı haberde belirtilmiyor; sunumda 'önce 112' denmesi güvenli."
+  },
+  {
+    "id": "kades",
+    "baslik": "KADES nedir, nasıl kullanılır?",
+    "metin": "KADES (Kadın Acil Destek), Emniyet Genel Müdürlüğü tarafından 2018 yılında hizmete sunulan bir mobil uygulamadır. Uygulama Google Play veya App Store'dan indirilir, TC kimlik numarası girilir ve Emniyet Genel Müdürlüğü'nden gelen kodla etkinleştirilir. Panik butonuna basıldığında cihazın konumu ile 155 Polis İmdat Acil Çağrı Merkezi'ne ulaşılır ve çağrının yapıldığı yere en yakın ekip yönlendirilir. Konum bilgisinin açık olması gerekir.",
+    "kaynak": "Karar.com, 25.11.2021 (EGM kaynaklı haber)",
+    "dogrulandi": true,
+    "not": "Müdahale süresi sabit değildir; haberdeki 5 dakika yalnızca bir örnek olaydır."
+  },
+  {
+    "id": "6284-amac",
+    "baslik": "6284 sayılı Kanun neyi amaçlar?",
+    "metin": "6284 sayılı Ailenin Korunması ve Kadına Karşı Şiddetin Önlenmesine Dair Kanun, şiddete uğrayan veya uğrama tehlikesi bulunan kadın, çocuk ve aile bireylerinin ve ısrarlı takip mağdurlarının korunmasına ve şiddetin önlenmesine yönelik tedbirlerin usulünü düzenler (Madde 1).",
+    "kaynak": "6284 sayılı Kanun, md. 1 (Türkiye Barolar Birliği Çocuk Hakları Merkezi'nde yayımlanan metin)",
+    "dogrulandi": true,
+    "not": "Kanun sonradan değişmiş olabilir; güncel metin için mevzuat.gov.tr kontrol edilmeli."
+  },
+  {
+    "id": "6284-koruyucu",
+    "baslik": "Koruyucu tedbirler nelerdir, kim karar verir?",
+    "metin": "Koruyucu tedbirler arasında uygun barınma yeri, geçici maddi yardım, psikolojik, hukuki ve sosyal danışmanlık ile hayati tehlike halinde geçici koruma bulunur. Bu tedbirlere mülki amir karar verir (Madde 3). İşyerinin değiştirilmesi, aile konutu şerhi gibi bazı tedbirleri hâkim verir (Madde 4). Gecikmesinde sakınca olan hallerde bazı tedbirleri kolluk amirleri de alabilir; bu tedbirler 48 saat içinde mülki amirce onaylanmazsa kendiliğinden kalkar.",
+    "kaynak": "6284 sayılı Kanun, md. 3 ve 4",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "6284-onleyici",
+    "baslik": "Önleyici tedbir kararı nedir? Şiddet uygulayana ne yapılabilir?",
+    "metin": "Önleyici tedbirleri hâkim verir (Madde 5). Şiddet uygulayana mağdura tehdit ve hakareti yasaklama, müşterek konuttan uzaklaştırma, korunan kişilere ve yerlere yaklaşmama, silahını teslim etme, alkol veya uyuşturucu kullanmama ve gerekirse tedavi görme gibi yükümlülükler getirilebilir. Gecikmesinde sakınca olan hallerde bazı önleyici tedbirleri kolluk amiri alabilir; bu kararın 24 saat içinde hâkim onayına sunulması gerekir.",
+    "kaynak": "6284 sayılı Kanun, md. 5",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "6284-basvuru",
+    "baslik": "Tedbir kararı için kim, nasıl başvurur? Kanıt gerekir mi?",
+    "metin": "Tedbir kararı, ilgilinin talebi üzerine veya Bakanlık, kolluk ya da Cumhuriyet savcısının başvurusu üzerine verilir (Madde 8). Koruyucu tedbir için şiddetin delille kanıtlanması aranmaz; önleyici tedbir gecikmeden verilir. İlk kararın süresi en çok altı aydır; süre uzatılabilir. Korunan kişilerin kimlik ve adres bilgileri gizli tutulur. Başvuru ve icra işlemlerinden harç veya benzeri masraf alınmaz (Madde 20).",
+    "kaynak": "6284 sayılı Kanun, md. 8 ve 20",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "6284-ihbar",
+    "baslik": "Şiddeti başkası ihbar edebilir mi?",
+    "metin": "Şiddet veya şiddet tehlikesi varsa herkes resmî makam ve mercilere ihbarda bulunabilir. İhbarı alan kamu görevlileri görevlerini gecikmeksizin yerine getirmekle yükümlüdür (Madde 7).",
+    "kaynak": "6284 sayılı Kanun, md. 7",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "6284-itiraz",
+    "baslik": "Tedbir kararına itiraz süresi",
+    "metin": "Tedbir kararlarına karşı, tebliğden itibaren iki hafta içinde aile mahkemesine itiraz edilebilir. İtiraz mercii bir hafta içinde karar verir ve bu karar kesindir (Madde 9).",
+    "kaynak": "6284 sayılı Kanun, md. 9",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "6284-ihlal",
+    "baslik": "Tedbir kararına uyulmazsa ne olur?",
+    "metin": "Tedbir kararına aykırı davranan şiddet uygulayana hâkim kararıyla 3 ila 10 gün zorlama hapsi uygulanır. Her tekrarında süre 15 ila 30 gün olabilir; toplam süre altı ayı geçemez (Madde 13). Karara aykırılık durumunda kolluğa veya savcılığa haber verilmelidir.",
+    "kaynak": "6284 sayılı Kanun, md. 13",
+    "dogrulandi": true,
+    "not": "Son cümledeki 'haber verilmelidir' kısmı genel yönlendirmedir, kanun metni değildir."
+  },
+  {
+    "id": "sonim",
+    "baslik": "ŞÖNİM nedir, ne iş yapar?",
+    "metin": "ŞÖNİM (Şiddet Önleme ve İzleme Merkezi), Aile ve Sosyal Hizmetler Bakanlığı'nca kurulan ve uzman personelin görev yaptığı merkezlerdir; 7 gün 24 saat çalışır (Madde 14). Tedbir kararlarının kaydını tutar, koordinasyon, izleme, rehberlik ve psiko-sosyal destek sağlar, sosyal araştırma raporu hazırlar ve şiddet uygulayanları eğitim ve rehabilitasyon programlarına yönlendirir (Madde 15).",
+    "kaynak": "6284 sayılı Kanun, md. 14 ve 15",
+    "dogrulandi": true,
+    "not": "İl bazlı ŞÖNİM iletişim bilgileri bu belgede yok; aile.gov.tr üzerinden doğrulanmalı."
+  },
+  {
+    "id": "teknik-takip",
+    "baslik": "Teknik takip (kelepçe vb.) ses kaydı yapar mı?",
+    "metin": "Hâkim kararıyla şiddet uygulayanın teknik araçlarla izlenmesine karar verilebilir; ancak kişilerin ses ve görüntüleri dinlenemez, izlenemez ve kaydedilemez (Madde 12).",
+    "kaynak": "6284 sayılı Kanun, md. 12",
+    "dogrulandi": true,
+    "not": ""
+  },
+  {
+    "id": "alo-183",
+    "baslik": "ALO 183 Sosyal Destek Hattı",
+    "metin": "ALO 183 Sosyal Destek Hattı, Aile ve Sosyal Hizmetler Bakanlığı'nın kadın, çocuk, yaşlı ve engelli bireyler için psikolojik, hukuki ve sosyal destek yönlendirmesi yaptığı hattır.",
+    "kaynak": "Henüz resmi kaynaktan doğrulanmadı (aile.gov.tr kontrol edilecek)",
+    "dogrulandi": false,
+    "not": "Arama sonucunda yalnızca link listesi geldi, 183 ile ilgili sayfa okunamadı."
+  },
+  {
+    "id": "sidora-kanit",
+    "baslik": "Sidora kayıtları hukuken delil sayılır mı?",
+    "metin": "Sidora, ses kaydının SHA-256 özetini ve zincir özetini saklayarak kaydın sonradan değiştirilip değiştirilmediğini gösterebilir. Bu bir teknik bütünlük kanıtıdır; kaydın mahkemede delil olarak kabul edilip edilmeyeceğine hâkim karar verir. Hukuki değerlendirme için bir avukata veya baro adli yardım bürosuna başvurulmalıdır.",
+    "kaynak": "Sidora sistem tasarımı (kendi sistemimiz)",
+    "dogrulandi": true,
+    "not": "Hukuki iddia içermiyor; yalnızca sistemin ne yaptığını söylüyor."
+  },
+  {
+    "id": "ozet-ne-yapilir",
+    "baslik": "Şiddete maruz kalan kişi ne yapmalı? Şiddete uğrarsam, aile içi şiddet gören biri ne yapar? (özet)",
+    "metin": "Şiddete maruz kalan ya da tehlikede olan kişi için kaynaklardaki adımlar şunlardır. Hayati tehlike varsa önce 112 aranır. Konum açıksa KADES uygulamasının panik butonu 155 Polis İmdat'a ulaştırır. Şiddet veya şiddet tehlikesi varsa kişinin kendisi ya da başkası resmî makamlara ihbarda bulunabilir; kamu görevlileri gecikmeksizin harekete geçmekle yükümlüdür (Madde 7). Tedbir, ilgilinin talebi üzerine verilebilir; koruyucu tedbir için şiddetin delille kanıtlanması aranmaz ve başvurudan harç alınmaz, kimlik ve adres bilgileri gizli tutulur (Madde 8 ve 20). Koruyucu tedbirler arasında barınma yeri, geçici maddi yardım ve psikolojik, hukuki, sosyal danışmanlık bulunur (Madde 3). Hâkim, şiddet uygulayanı müşterek konuttan uzaklaştırma veya yaklaşmama gibi önleyici tedbirler alabilir (Madde 5). ŞÖNİM 7 gün 24 saat çalışır ve psiko-sosyal destek sağlar (Madde 14 ve 15).",
+    "kaynak": "Derleme: 6284 sayılı Kanun md. 3, 5, 7, 8, 14, 15, 20; 112 ve KADES kayıtları (bu rehberdeki ilgili kaynaklar)",
+    "dogrulandi": true,
+    "not": "Bu kayıt yeni bir bilgi eklemez; rehberdeki diğer kaynakların özetidir. Hukuki tavsiye değildir."
+  }
+]

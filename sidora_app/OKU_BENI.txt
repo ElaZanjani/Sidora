@@ -1,0 +1,13 @@
+SIDORA v3 - KURULUM (5 dakika)
+
+1) backend klasöründeki TÜM dosyaları kendi sidora_app\backend klasörüne kopyala (var olanların üstüne yaz).
+2) flutter_lib içindeki 3 dosyayı (sos_page.dart, contacts_page.dart, guide_page.dart) sidora_app\lib içine kopyala (üstüne yaz).
+3) Terminal (venv açıkken), sidora_app\backend içinde:
+     python -m pip install -r requirements.txt
+     python -m pytest -q          -> "8 passed" yazmalı
+     uvicorn main:app --host 0.0.0.0 --port 8000
+4) Tarayıcıda http://127.0.0.1:8000/docs aç, /upload'a bir ses dosyası yükle. Cevapta "ai_analiz" görünür.
+5) Telefon için (sidora_app klasöründe):
+     flutter run -d 2201117TY --dart-define=SUNUCU=http://PC_IP:8000
+
+Not: ai_analiz içindeki "ai_hata" boş değilse nedeni orada yazar (ör. Whisper yüklenemedi).
