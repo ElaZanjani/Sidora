@@ -112,7 +112,8 @@ bool wifiBagli() {
   if (WiFi.status() == WL_CONNECTED) return true;
   Serial.print("WiFi bağlanıyor");
   WiFi.begin(WIFI_SSID, WIFI_SIFRE);
-  for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("WIFI_SIFRESI_BURAYA"); }
+
+    for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
   Serial.println(WiFi.status() == WL_CONNECTED ? " TAMAM" : " BAŞARISIZ");
   return WiFi.status() == WL_CONNECTED;
 }

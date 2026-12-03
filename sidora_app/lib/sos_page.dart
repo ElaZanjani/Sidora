@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'yardimcilar.dart';
+import 'kolye_ble.dart';
 
 class SosPage extends StatefulWidget {
   const SosPage({super.key});
@@ -34,8 +35,40 @@ class _SosPageState extends State<SosPage> {
   bool _alarmAcik = false; // teyit gelmedi / yardım istendi: 112 düğmesi gösterilir
   String? _bildirimDurumu; // yakınlara mesaj durumu
 
+  StreamSubscription<String>? _bleSub;
+  DateTime? _sonBleOlay;
+  bool _bleDiyalogAcik = false;
+
+  @override
+  void initState() {
+    super.initState();
+    KolyeBle.instance.baslat();
+    _bleSub = KolyeBle.instance.olaylar.listen(_bleOlayGeldi);
+  }
+
+  // Kolyeden BLE ile "sos" veya "dusme" gelince doğrudan "İyi misin?" sorulur (sessiz düşmede de çalışır).
+  Future<void> _bleOlayGeldi(String m) async {
+    if (!mounted || _bleDiyalogAcik) return;
+    final tip = m.split(':').first;
+    if (tip != 'sos' && tip != 'dusme') return;
+    final simdi = DateTime.now();
+    if (_sonBleOlay != null && simdi.difference(_sonBleOlay!).inSeconds < 20) return;
+    _sonBleOlay = simdi;
+    setState(() {
+      _alarmAcik = false;
+      _bildirimDurumu = null;
+    });
+    _bleDiyalogAcik = true;
+    try {
+      await _iyiMisinSor();
+    } finally {
+      _bleDiyalogAcik = false;
+    }
+  }
+
   @override
   void dispose() {
+    _bleSub?.cancel();
     _timer?.cancel();
     _audioRecorder.dispose();
     super.dispose();
@@ -285,6 +318,17 @@ class _SosPageState extends State<SosPage> {
                   ),
                 ),
               ],
+            ),
+
+            ValueListenableBuilder<String>(
+              valueListenable: KolyeBle.instance.durum,
+              builder: (_, d, __) => Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  (AppSettings.isEnglish ? 'Necklace: ' : 'Kolye: ') + d,
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ),
             ),
 
             const Spacer(),
