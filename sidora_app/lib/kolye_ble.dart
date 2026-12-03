@@ -30,9 +30,14 @@ class KolyeBle {
   }
 
   Future<void> _dongu() async {
+
     while (_calisiyor) {
       try {
-        if (FlutterBluePlus.adapterStateNow != BluetoothAdapterState.on) {
+        final bt = await FlutterBluePlus.adapterState.first.timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => BluetoothAdapterState.unknown,
+        );
+        if (bt != BluetoothAdapterState.on) {
           durum.value = 'Bluetooth kapalı';
           await Future.delayed(const Duration(seconds: 3));
           continue;
@@ -42,8 +47,11 @@ class KolyeBle {
         final sub = FlutterBluePlus.scanResults.listen((liste) {
           if (liste.isNotEmpty) bulunan = liste.last.device;
         });
+        try {
+          await FlutterBluePlus.stopScan();
+        } catch (_) {}
         await FlutterBluePlus.startScan(
-          withServices: [servisUuid],
+          withNames: ['Sidora-Kolye'],
           timeout: const Duration(seconds: 8),
         );
         await FlutterBluePlus.isScanning.where((x) => x == false).first;
@@ -55,6 +63,7 @@ class KolyeBle {
         }
         await _baglan(cihaz);
       } catch (e) {
+
         debugPrint('BLE hata: $e');
         durum.value = 'hata: $e';
         await Future.delayed(const Duration(seconds: 3));
@@ -65,14 +74,19 @@ class KolyeBle {
   Future<void> _baglan(BluetoothDevice cihaz) async {
     durum.value = 'bağlanılıyor...';
     final koptu = Completer<void>();
+    bool bagliOldu = false;
     final baglantiSub = cihaz.connectionState.listen((s) {
-      if (s == BluetoothConnectionState.disconnected && !koptu.isCompleted) {
+      if (s == BluetoothConnectionState.connected) bagliOldu = true;
+      if (s == BluetoothConnectionState.disconnected &&
+          bagliOldu &&
+          !koptu.isCompleted) {
         koptu.complete();
       }
     });
     StreamSubscription<List<int>>? bildirimSub;
     try {
-      await cihaz.connect(timeout: const Duration(seconds: 15), autoConnect: false);
+      await cihaz.connect(
+          timeout: const Duration(seconds: 15), autoConnect: false);
       final servisler = await cihaz.discoverServices();
       BluetoothCharacteristic? olay;
       for (final s in servisler) {
@@ -82,6 +96,7 @@ class KolyeBle {
           }
         }
       }
+
       if (olay == null) {
         durum.value = 'kolye servisi bulunamadı';
         await cihaz.disconnect();
