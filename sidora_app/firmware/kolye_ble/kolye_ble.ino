@@ -1,16 +1,18 @@
 /*
-  SIDORA kolye yazılımı (ESP32-S3 N16R8)  -- ilk sürüm
+  SIDORA kolye yazılımı (ESP32-S3 N16R8)  -- BLE + Wi-Fi sürümü
   Ne yapar?
-    1) MPU-6050 ile düşme algılar (kural tabanlı) -> sunucuya /sensor olayı gönderir
-    2) INMP441 mikrofonla 4 sn ses kaydeder -> WAV yapıp sunucuya /upload ile gönderir
-    3) Tetikleyici: düşme algılanınca OTOMATİK, ya da BOOT düğmesine (GPIO0) basınca MANUEL
+    1) MPU-6050 ile düşme algılar (kural tabanlı: darbe + ardından hareketsizlik)
+    2) Düşme / BOOT düğmesi olayını BLE ile telefona bildirir ("İyi misin?" penceresi)
+    3) INMP441 mikrofonla 4 sn ses kaydeder -> WAV yapıp sunucuya /upload ile gönderir (Mühür)
+    4) Düşme olayını sunucuya /sensor ile bildirir
   Sunucu (main.py) sesi mühürler, Whisper ile yazıya çevirir, analiz eder; son 60 sn'de düşme varsa füzyon uygular.
 
   Gereken: Arduino-ESP32 3.x. Tools: ESP32S3 Dev Module, PSRAM = OPI PSRAM, USB CDC On Boot = Enabled.
-  Kütüphane kurmaya gerek yok (WiFi, HTTPClient, Wire, I2S hepsi çekirdekte).
-  Bağlantılar donanim_test.ino ile aynı:  SDA=8 SCL=9   SCK=4 WS=5 SD=6
+  Kütüphane kurmaya gerek yok (WiFi, HTTPClient, Wire, I2S, BLE hepsi çekirdekte).
+  Bağlantılar:  SDA=8 SCL=9   SCK=4 WS=5 SD=6
 
   UYARI: Düşme eşikleri deneme amaçlıdır, bilimsel olarak doğrulanmamıştır. Rapora böyle yaz.
+  UYARI: Bu dosyadaki Wi-Fi şifresini GitHub'a YÜKLEME.
 */
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -22,9 +24,9 @@
 #include <BLE2902.h>
 
 // ---- BUNLARI KENDİNE GÖRE DEĞİŞTİR ----
-const char* WIFI_SSID  = "WIFI_ADI_BURAYA";
-const char* WIFI_SIFRE = "WIFI_SIFRESI_BURAYA";
-const char* SUNUCU     = "http://SUNUCU_IP:8000";   // bilgisayarın IP'si (ipconfig)
+const char* WIFI_SSID  = "Elahe";
+const char* WIFI_SIFRE = "Ela12345";
+const char* SUNUCU     = "http://172.19.95.222:8000";   // bilgisayarın IP'si (ipconfig)
 // ----------------------------------------
 
 #define I2C_SDA 8
@@ -38,13 +40,18 @@ const int SR = 16000;        // örnekleme hızı (Whisper 16 kHz sever)
 const int SES_SN = 4;        // kayıt süresi
 const int N_ORNEK = SR * SES_SN;
 
-// Düşme kuralı: serbest düşme (ivme < 0.5 g) ardından 600 ms içinde darbe (> 2.0 g), ya da çok sert darbe (> 3.5 g)
-const float SERBEST_G = 0.5, DARBE_G = 2.0, SERT_DARBE_G = 3.5;
+// Düşme kuralı: serbest düşme (ivme < SERBEST_G) ardından PENCERE_MS içinde darbe (> DARBE_G), ya da çok sert darbe (> SERT_DARBE_G).
+// Darbeden sonra SAKIN_BASLA_MS..SAKIN_BITIS_MS arasında kolye sakin kalırsa (|ivme-1g| < HAREKET_G) düşme onaylanır.
+const float SERBEST_G = 0.6, DARBE_G = 1.5, SERT_DARBE_G = 3.0;
 const unsigned long PENCERE_MS = 600, BEKLEME_MS = 15000;
+const unsigned long SAKIN_BASLA_MS = 1000, SAKIN_BITIS_MS = 2500;
+const float HAREKET_G = 0.8;
+const bool DEBUG_G = false;  // true yaparsan hareket sırasında ivme değerlerini yazdırır (eşik ayarı için)
 
 i2s_chan_handle_t rx_chan = nullptr;
 int16_t* ses = nullptr;      // kayıt tamponu (PSRAM'de)
-unsigned long serbest_t = 0, son_olay_t = 0;
+unsigned long serbest_t = 0, son_olay_t = 0, aday_t = 0;
+float aday_g = 0, hareket_max = 0;
 
 // ---------- BLE: düşme / SOS olayını telefona bildirir (ses yine Wi-Fi ile gider) ----------
 #define BLE_ADI     "Sidora-Kolye"
@@ -151,13 +158,39 @@ void wavBaslik(uint8_t* h, uint32_t veriBayt) {
   memcpy(h + 36, "data", 4); memcpy(h + 40, &veriBayt, 4);
 }
 
+// Wi-Fi'a bağlanır. Başarısız olursa 30 sn boyunca tekrar denemez, böylece kolye (düğme, düşme, BLE) kilitlenmez.
 bool wifiBagli() {
   if (WiFi.status() == WL_CONNECTED) return true;
+  static unsigned long son_deneme = 0;
+  if (son_deneme != 0 && millis() - son_deneme < 30000) return false;
+  son_deneme = millis();
   Serial.print("WiFi bağlanıyor");
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_SIFRE);
-  for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
-  Serial.println(WiFi.status() == WL_CONNECTED ? " TAMAM" : " BAŞARISIZ");
+  for (int i = 0; i < 16 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
+  Serial.printf(" %s (durum=%d)\n", WiFi.status() == WL_CONNECTED ? "TAMAM" : "BAŞARISIZ", (int)WiFi.status());
   return WiFi.status() == WL_CONNECTED;
+}
+
+// Teşhis: etraftaki ağları listeler. Hotspot hiç görünmüyorsa kapalıdır ya da 5 GHz'dedir (ESP32 sadece 2.4 GHz görür).
+void wifiTara() {
+  Serial.println("\n[tarama] Wi-Fi ağları aranıyor...");
+  int n = WiFi.scanNetworks();
+  if (n < 0) { Serial.printf("[tarama] başarısız (kod %d)\n", n); return; }
+  bool bulundu = false;
+  for (int i = 0; i < n; i++) {
+    if (WiFi.SSID(i) == WIFI_SSID) {
+      bulundu = true;
+      Serial.printf("[tarama] '%s' BULUNDU: kanal %d, sinyal %d dBm\n", WIFI_SSID, WiFi.channel(i), WiFi.RSSI(i));
+    }
+  }
+  if (!bulundu) {
+    Serial.printf("[tarama] '%s' GÖRÜNMÜYOR (hotspot kapalı ya da 5 GHz). Görülen ağ sayısı: %d\n", WIFI_SSID, n);
+    for (int i = 0; i < n && i < 8; i++) Serial.printf("[tarama]   %s (kanal %d)\n", WiFi.SSID(i).c_str(), WiFi.channel(i));
+  }
+  WiFi.scanDelete();
 }
 
 void sensorGonder(const char* tip, float deger) {
@@ -225,6 +258,20 @@ void setup() {
 void loop() {
   unsigned long simdi = millis();
 
+  // Durum satırı (5 sn'de bir): wifi=3 bağlı, 1 ağ bulunamadı, 4 bağlanma hatası, 6 veya 0 bağlı değil. ble=1 telefon bağlı.
+  static unsigned long son_durum = 0;
+  if (simdi - son_durum > 5000) {
+    son_durum = simdi;
+    Serial.printf("[durum] wifi=%d ble=%d\n", (int)WiFi.status(), (int)bleBagli);
+  }
+
+  // Açılıştan ~25 sn sonra Wi-Fi hâlâ bağlı değilse bir kez ağ taraması yap (hotspot görünüyor mu?)
+  static bool tarandi = false;
+  if (!tarandi && simdi > 25000 && aday_t == 0 && WiFi.status() != WL_CONNECTED) {
+    tarandi = true;
+    wifiTara();
+  }
+
   // 1) Manuel tetik
   if (digitalRead(DUGME) == LOW) {
     delay(40);
@@ -235,19 +282,36 @@ void loop() {
     }
   }
 
-  // 2) Düşme algılama (50 Hz)
+  // 2) Düşme algılama (50 Hz): darbe + ardından hareketsizlik
   float g;
   if (mpuOku(g)) {
-    if (g < SERBEST_G) serbest_t = simdi;
-    bool darbe = g > DARBE_G && serbest_t != 0 && (simdi - serbest_t) < PENCERE_MS;
-    bool sert = g > SERT_DARBE_G;
-    if ((darbe || sert) && (simdi - son_olay_t) > BEKLEME_MS) {
-      son_olay_t = simdi;
-      Serial.printf("\n!!! DÜŞME algılandı (ivme %.2f g)\n", g);
-      bleBildir("dusme", g);
-      sensorGonder("dusme", g);
-      kayitVeGonder("düşme");
-      serbest_t = 0;
+    if (DEBUG_G && (g < 0.7 || g > 1.4)) Serial.printf("g=%.2f\n", g);
+    if (aday_t == 0) {
+      if (g < SERBEST_G) serbest_t = simdi;
+      bool darbe = g > DARBE_G && serbest_t != 0 && (simdi - serbest_t) < PENCERE_MS;
+      bool sert = g > SERT_DARBE_G;
+      if ((darbe || sert) && (simdi - son_olay_t) > BEKLEME_MS) {
+        aday_t = simdi; aday_g = g; hareket_max = 0; serbest_t = 0;
+        Serial.printf("\nDarbe algılandı (%.2f g), hareketsizlik kontrol ediliyor...\n", g);
+      }
+    } else {
+      unsigned long gecen = simdi - aday_t;
+      if (gecen >= SAKIN_BASLA_MS) {
+        float h = fabs(g - 1.0);
+        if (h > hareket_max) hareket_max = h;
+      }
+      if (gecen >= SAKIN_BITIS_MS) {
+        if (hareket_max < HAREKET_G) {
+          son_olay_t = simdi;
+          Serial.printf("!!! DÜŞME onaylandı (ivme %.2f g, sonrası hareket %.2f)\n", aday_g, hareket_max);
+          bleBildir("dusme", aday_g);
+          sensorGonder("dusme", aday_g);
+          kayitVeGonder("düşme");
+        } else {
+          Serial.printf("Düşme değil, hareket sürüyor (%.2f) - yok sayıldı\n", hareket_max);
+        }
+        aday_t = 0;
+      }
     }
   }
   delay(20);
