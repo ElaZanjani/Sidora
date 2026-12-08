@@ -168,7 +168,7 @@ class _SosPageState extends State<SosPage> {
     final bool isEn = AppSettings.isEnglish;
     if (mounted) setState(() { _yukleniyor = true; _hata = null; });
     try {
-      var request = http.MultipartRequest('POST', Uri.parse('$kSunucuUrl/upload'));
+      var request = http.MultipartRequest('POST', Uri.parse('${AppSettings.serverUrl}/upload'));
       request.files.add(await http.MultipartFile.fromPath('file', filePath));
       var streamedResponse = await request.send().timeout(const Duration(seconds: 20));
       var response = await http.Response.fromStream(streamedResponse);
@@ -322,7 +322,7 @@ class _SosPageState extends State<SosPage> {
 
             ValueListenableBuilder<String>(
               valueListenable: KolyeBle.instance.durum,
-              builder: (_, d, __) => Padding(
+              builder: (_, d, _) => Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   (AppSettings.isEnglish ? 'Necklace: ' : 'Kolye: ') + d,

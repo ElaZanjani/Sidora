@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'config.dart';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.1.105:8000";
+  static String get baseUrl => AppSettings.serverUrl;
 
   // Açısal parantez (HTML çakışması) sorununu önlemek için dönüş tipi dynamic yapılmıştır
   static Future uploadAndAnalyzeAudio(File audioFile) async {
@@ -27,11 +29,11 @@ class ApiService {
         final data = jsonDecode(response.body);
         return data;
       } else {
-        print("Sunucu Hatası: ${response.statusCode} - ${response.body}");
+        debugPrint("Sunucu Hatası: ${response.statusCode} - ${response.body}");
         return null;
       }
     } catch (e) {
-      print("Bağlantı Hatası: $e");
+      debugPrint("Bağlantı Hatası: $e");
       return null;
     }
   }

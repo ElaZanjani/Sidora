@@ -9,7 +9,9 @@ import 'guide_page.dart';
 import 'konum_page.dart';
 import 'yardimcilar.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings.loadServerUrl();
   runApp(const SidoraApp());
 }
 
@@ -71,6 +73,71 @@ class _AnaEkraniState extends State<AnaEkrani> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _rizaKontrol());
   }
 
+  Future<void> _sunucuAyariAc() async {
+    final bool isEn = AppSettings.isEnglish;
+    final controller = TextEditingController(text: AppSettings.serverUrl);
+
+    final kaydedildi = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isEn ? 'Server Address' : 'Sunucu Adresi'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              isEn
+                  ? 'Enter PC IP and port (e.g. http://172.19.95.222:8000):'
+                  : 'Bilgisayar IP ve portunu girin (ör. http://172.19.95.222:8000):',
+              style: const TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                hintText: 'http://172.19.95.222:8000',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(isEn ? 'Cancel' : 'İptal'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              await AppSettings.setServerUrl(controller.text);
+              if (ctx.mounted) Navigator.of(ctx).pop(true);
+            },
+            child: Text(isEn ? 'Save' : 'Kaydet'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+
+    if (kaydedildi == true && mounted) {
+      setState(() {
+        if (_seciliIndeks == 3) _muhurYenile++;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn
+                ? 'Saved: ${AppSettings.serverUrl}'
+                : 'Kaydedildi: ${AppSettings.serverUrl}',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   Future<void> _rizaKontrol() async {
     if (await rizaVarMi() || !mounted) return;
     final bool isEn = AppSettings.isEnglish;
@@ -122,13 +189,18 @@ class _AnaEkraniState extends State<AnaEkrani> {
     ];
 
     return Scaffold(
-      key: ValueKey('${AppSettings.isEnglish}_${AppSettings.isDarkMode}'),
+      key: ValueKey('${AppSettings.isEnglish}_${AppSettings.isDarkMode}_${AppSettings.serverUrl}'),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(40),
         child: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           actions: [
+            IconButton(
+              tooltip: isEn ? 'Server URL' : 'Sunucu Adresi',
+              icon: const Icon(Icons.dns_outlined, size: 18),
+              onPressed: _sunucuAyariAc,
+            ),
             TextButton(
               onPressed: () {
                 setState(() => AppSettings.isEnglish = !AppSettings.isEnglish);
@@ -211,9 +283,10 @@ class _SealPageState extends State<SealPage> {
 
   Future<void> _olaylariGetir() async {
     final bool isEn = AppSettings.isEnglish;
+    final String baseUrl = AppSettings.serverUrl;
     try {
-      final response = await http.get(Uri.parse('$kSunucuUrl/events')).timeout(const Duration(seconds: 10));
-      final verifyResponse = await http.get(Uri.parse('$kSunucuUrl/verify')).timeout(const Duration(seconds: 20));
+      final response = await http.get(Uri.parse('$baseUrl/events')).timeout(const Duration(seconds: 10));
+      final verifyResponse = await http.get(Uri.parse('$baseUrl/verify')).timeout(const Duration(seconds: 20));
       final bozuk = <int>{};
       if (verifyResponse.statusCode == 200) {
         final v = jsonDecode(verifyResponse.body);
